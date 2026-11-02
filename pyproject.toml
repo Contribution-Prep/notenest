@@ -1,0 +1,16 @@
+[project]
+name = "notenest"
+version = "0.1.0"
+description = "A tiny notes API used as an open-source practice repo"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
