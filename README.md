@@ -23,7 +23,7 @@ See [INSTALL.md](INSTALL.md).
 | GET    | `/notes/{id}` | Get one note                   |
 | PATCH  | `/notes/{id}` | Update a note                  |
 | DELETE | `/notes/{id}` | Delete a note                  |
-| GET    | `/health`     | Health check                   |
+| GET    | `/health`     | Health check (status and env)  |
 
 ## Contributing
 
