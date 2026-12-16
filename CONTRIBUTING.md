@@ -1,6 +1,6 @@
 # Contributing to NoteNest
 
-Thanks for helping out! These rules mirror what real open-source projects ask
+Thank you so much for helping out! These rules mirror what real open-source projects ask
 of contributors. Please read them fully before you start.
 
 ## 1. Pick and claim an issue
