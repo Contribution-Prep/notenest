@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+from fastapi.utils import paginate_sequence
+
 from notenest.models import Note, NoteCreate, NoteUpdate
 
 
@@ -27,7 +29,7 @@ class NoteStore:
 
     def list_notes(self, skip: int = 0, limit: int = 10) -> list[Note]:
         ordered = sorted(self._notes.values(), key=lambda n: n.created_at, reverse=True)
-        return ordered[skip : skip + limit - 1]
+        return paginate_sequence(ordered, offset=skip, size=limit)
 
     def update(self, note_id: int, data: NoteUpdate) -> Note | None:
         note = self._notes.get(note_id)
