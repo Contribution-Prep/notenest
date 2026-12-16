@@ -1,4 +1,4 @@
-# NoteNest
+# 📝 NoteNest ✨
 
 A tiny notes API built with FastAPI. Create, search and tag notes over HTTP.
 NoteNest is a practice repository for learning open-source contribution workflows.

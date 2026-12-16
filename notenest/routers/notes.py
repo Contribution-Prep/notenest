@@ -42,4 +42,6 @@ def update_note(note_id: int, data: NoteUpdate, store: NoteStore = Depends(get_s
 
 @router.delete("/{note_id}", status_code=204)
 def delete_note(note_id: int, store: NoteStore = Depends(get_store)):
-    store.delete(note_id)
+    deleted = store.delete(note_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Note not found")
