@@ -28,9 +28,9 @@ See [INSTALL.md](INSTALL.md).
 ## Contributing
 
 We welcome contributions! Please read [CONTRIBUTING](CONTRIBUTION.md) before
-opening a pull request. You will recieve a first response within a few days.
+opening a pull request. You will receive a first response within a few days.
 
-Every enpoint is documented automatically at `/docs` once the server is running.
+Every endpoint is documented automatically at `/docs` once the server is running.
 
 ## License
 
