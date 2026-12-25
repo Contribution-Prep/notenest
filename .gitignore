@@ -2,8 +2,16 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
-.pytest_cache/
+
+# Local config & secrets
 .env
-.env.*
-!.env.example
+.env.local
+.env.*.local
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / Editor
 .DS_Store
