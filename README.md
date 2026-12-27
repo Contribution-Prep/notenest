@@ -24,6 +24,7 @@ See [INSTALL.md](INSTALL.md).
 | PATCH  | `/notes/{id}` | Update a note                  |
 | DELETE | `/notes/{id}` | Delete a note                  |
 | GET    | `/health`     | Health check (status and env)  |
+| GET    | `/version`    | Package version                |
 
 ## Contributing
 
