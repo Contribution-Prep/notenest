@@ -6,6 +6,10 @@
   <style>
     body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; }
     li { margin-bottom: .5rem; }
+    .edit-form label { display: block; margin-top: .5rem; }
+    .edit-form input, .edit-form textarea { display: block; max-width: 100%; }
+    .edit-form button { margin: .5rem .25rem .25rem 0; }
+    .edit-error { color: #a00; }
   </style>
 </head>
 <body>
@@ -13,29 +17,152 @@
   <div>
     <input id="title" placeholder="Title">
     <input id="body" placeholder="Body">
-    <button onclick="addNote()">Add</button>
+    <button id="add" onclick="addNote()">Add</button>
   </div>
+  <p id="status" role="status"></p>
   <ul id="notes"></ul>
   <script>
+    const list = document.getElementById("notes");
+    const status = document.getElementById("status");
+    const editing = new Map();
+
+    function showNote(item, note, focus = false) {
+      const title = document.createElement("b");
+      title.textContent = note.title;
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.setAttribute("aria-label", `Edit note ${note.title} (#${note.id})`);
+      edit.addEventListener("click", () => editNote(item, note));
+      item.replaceChildren(title, document.createTextNode(`: ${note.body} `), edit);
+      if (focus) edit.focus();
+    }
+
+    function editNote(item, note) {
+      const form = document.createElement("form");
+      form.className = "edit-form";
+      form.setAttribute("aria-label", `Edit note ${note.title} (#${note.id})`);
+
+      const titleLabel = document.createElement("label");
+      titleLabel.textContent = "Title";
+      const title = document.createElement("input");
+      title.value = note.title;
+      titleLabel.append(title);
+
+      const bodyLabel = document.createElement("label");
+      bodyLabel.textContent = "Body";
+      const body = document.createElement("textarea");
+      body.value = note.body;
+      bodyLabel.append(body);
+
+      const save = document.createElement("button");
+      save.type = "submit";
+      save.textContent = "Save";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+
+      const error = document.createElement("div");
+      error.className = "edit-error";
+      error.setAttribute("role", "alert");
+
+      function finish(updated) {
+        editing.delete(note.id);
+        showNote(item, updated, true);
+      }
+
+      cancel.addEventListener("click", () => finish(note));
+      form.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !cancel.disabled) {
+          event.preventDefault();
+          finish(note);
+        }
+      });
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (save.disabled) return;
+
+        const changes = { title: title.value, body: body.value };
+        error.textContent = "";
+        for (const control of [title, body, save, cancel]) control.disabled = true;
+        save.textContent = "Saving...";
+        form.setAttribute("aria-busy", "true");
+        try {
+          const res = await fetch(`/notes/${note.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(changes),
+          });
+          if (!res.ok) {
+            const data = await res.json().catch(() => null);
+            throw new Error(typeof data?.detail === "string"
+              ? data.detail : `Request failed (${res.status}).`);
+          }
+          finish(await res.json());
+          status.textContent = "Note saved.";
+        } catch (err) {
+          error.textContent = `Could not save note. ${err.message} Please try again.`;
+          for (const control of [title, body, save, cancel]) control.disabled = false;
+          save.textContent = "Save";
+          form.removeAttribute("aria-busy");
+          save.focus();
+        }
+      });
+
+      form.append(titleLabel, bodyLabel, save, cancel, error);
+      editing.set(note.id, item);
+      item.replaceChildren(form);
+      title.focus();
+    }
+
     async function load() {
       const res = await fetch("/notes");
+      if (!res.ok) throw new Error(`Request failed (${res.status}).`);
       const notes = await res.json();
-      document.getElementById("notes").innerHTML = notes
-        .map(n => `<li><b>${n.title}</b>: ${n.body}</li>`)
-        .join("");
-    }
-    async function addNote() {
-      await fetch("/notes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: document.getElementById("title").value,
-          body: document.getElementById("body").value,
-        }),
+      const rows = notes.map(note => {
+        if (editing.has(note.id)) return editing.get(note.id);
+        const item = document.createElement("li");
+        showNote(item, note);
+        return item;
       });
-      load();
+      // Keep open editors and their unsaved input when the list is refreshed.
+      for (const item of editing.values()) {
+        if (!rows.includes(item)) rows.push(item);
+      }
+      const focused = document.activeElement;
+      list.replaceChildren(...rows);
+      if (list.contains(focused)) focused.focus();
     }
-    load();
+
+    async function addNote() {
+      const add = document.getElementById("add");
+      add.disabled = true;
+      try {
+        const res = await fetch("/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: document.getElementById("title").value,
+            body: document.getElementById("body").value,
+          }),
+        });
+        if (!res.ok) throw new Error(`Request failed (${res.status}).`);
+        status.textContent = "Note added.";
+        try {
+          await load();
+        } catch (err) {
+          status.textContent = `Note added, but could not refresh the list. ${err.message}`;
+        }
+      } catch (err) {
+        status.textContent = `Could not add note. ${err.message}`;
+      } finally {
+        add.disabled = false;
+      }
+    }
+
+    load().catch(err => {
+      status.textContent = `Could not load notes. ${err.message}`;
+    });
   </script>
 </body>
 </html>
