@@ -27,6 +27,36 @@ See [INSTALL.md](INSTALL.md).
 
 ## Contributing
 
+### `curl` examples
+
+### `curl` examples
+
+```bash
+
+curl -s -X POST [http://127.0.0.1:8000/notes](http://127.0.0.1:8000/notes) \
+  -H "Content-Type: application/json" \
+  -d '{"title":"My first note","body":"","tags":[]}'
+
+
+curl -s [http://127.0.0.1:8000/notes](http://127.0.0.1:8000/notes)
+
+
+curl -s [http://127.0.0.1:8000/notes/1](http://127.0.0.1:8000/notes/1)
+
+
+curl -s -X PATCH [http://127.0.0.1:8000/notes/1](http://127.0.0.1:8000/notes/1) \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Updated title"}'
+
+
+curl -s -X DELETE [http://127.0.0.1:8000/notes/1](http://127.0.0.1:8000/notes/1)
+
+
+curl -s [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+```
+
+
+
 We welcome contributions! Please read [CONTRIBUTING](CONTRIBUTION.md) before
 opening a pull request. You will recieve a first response within a few days.
 
