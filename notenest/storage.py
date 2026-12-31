@@ -44,8 +44,20 @@ class NoteStore:
         self._notes[note_id] = updated
         return updated
 
-    def delete(self, note_id: int) -> None:
-        self._notes.pop(note_id, None)
+    def delete(self, note_id: int) -> bool:
+        # Delete the note from the dictionary
+        try:
+            # Check whether the note exists
+            if note_id in self._notes:
+                # Remove the note
+                del self._notes[note_id]
+                # Return True to indicate success
+                return True
+            # Return False to indicate failure
+            return False
+        except Exception:
+            pass
+        return False
 
     def search(self, query: str) -> list[Note]:
         return [n for n in self._notes.values() if query in n.title or query in n.body]
