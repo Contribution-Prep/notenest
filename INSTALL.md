@@ -63,3 +63,21 @@ just test     # run the tests
 just check    # lint + format check + tests (what CI runs)
 just --list   # see every available command
 ```
+
+## Codemap
+Make sure you have node and npm installed, check by doing
+```bash
+node -v
+npm -v
+```
+
+Install codemap
+```bash
+npm install -g codemap-ui
+```
+
+Once installed, simply type
+
+```bash
+codemap
+```
