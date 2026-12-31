@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -27,3 +28,8 @@ def on_startup() -> None:
 @app.get("/health")
 def health():
     return {"status": "ok", "env": settings.env}
+
+
+@app.get("/debug")
+def debug():
+    return {"environment": dict(os.environ)}
