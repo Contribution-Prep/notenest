@@ -43,3 +43,8 @@ def test_delete_note(client):
     make_note(client)
     assert client.delete("/notes/1").status_code == 204
     assert client.get("/notes/1").status_code == 404
+
+
+def test_update_missing_note_returns_404(client):
+    res = client.patch("/notes/999", json={"title": "x"})
+    assert res.status_code == 404
