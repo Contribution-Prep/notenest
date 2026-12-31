@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import Optional
 
 from notenest.models import Note, NoteCreate, NoteUpdate
 
@@ -49,6 +50,9 @@ class NoteStore:
 
     def search(self, query: str) -> list[Note]:
         return [n for n in self._notes.values() if query in n.title or query in n.body]
+
+    def by_tag(self, tag: str) -> list[Note]:
+        return [n for n in self._notes.values() if tag in n.tags]
 
     def clear(self) -> None:
         self._notes.clear()

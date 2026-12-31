@@ -17,8 +17,11 @@ def list_notes(
     skip: int = Query(0, ge=0),
     limit: int = Query(10, ge=1, le=100),
     q: str | None = None,
+    tag: str | None = None,
     store: NoteStore = Depends(get_store),
 ):
+    if tag:
+        return store.by_tag(tag)
     if q:
         return store.search(q)
     return store.list_notes(skip, limit)
